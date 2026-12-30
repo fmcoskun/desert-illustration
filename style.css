@@ -1,0 +1,512 @@
+:root {
+  --lamp: #ffdf7e;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0b1f2b;
+}
+
+/* Sahne --------------------------------------------------- */
+
+.scene {
+  /* Renkleri, gölge yönünü ve fare konumunu (-1 ile 1 arası) script.js günceller. */
+  --px: 0;
+  --py: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-1) 0%, var(--sky-2) 14%, var(--sky-3) 32%, var(--sky-4) 60%);
+}
+
+.stars,
+.landscape,
+.grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Resimdeki kâğıt dokusu. */
+.grain {
+  pointer-events: none;
+  opacity: .13;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .05 1.6 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Yakın katmanlar uzaktakilerden daha çok kayar. */
+.layer {
+  transform: translate(calc(var(--px) * var(--depth) * -1px), calc(var(--py) * var(--depth) * -.35px));
+}
+
+.layer-sky { --depth: 4; }
+.layer-clouds { --depth: 7; }
+.layer-far { --depth: 6; }
+.layer-mid { --depth: 10; }
+.layer-birds { --depth: 12; }
+.layer-back { --depth: 16; }
+.layer-route { --depth: 20; }
+.layer-left { --depth: 25; }
+.layer-front { --depth: 34; }
+
+/* Gökyüzü ------------------------------------------------- */
+
+.moon { opacity: var(--moon); }
+
+.cloud {
+  animation: drift var(--t) linear var(--d) infinite;
+}
+
+.mist {
+  animation: mist 26s ease-in-out infinite alternate;
+}
+
+.mist-slow {
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+
+.bird { fill: var(--bird); }
+
+.wing {
+  animation: flap .9s ease-in-out var(--d) infinite alternate;
+}
+
+/* Gölgeler: nesnenin kendi siluetinin yere yatırılmış hâli. --ink tüm parçaları tek renge boyar. */
+
+.shadow {
+  --ink: var(--shadow);
+  opacity: var(--shadow-a);
+  transform: matrix(1, 0, var(--shadow-x), var(--shadow-y), 0, 0);
+  pointer-events: none;
+}
+
+/* Vaha ve çadır ------------------------------------------- */
+
+.sway {
+  animation: sway 5s ease-in-out var(--d) infinite alternate;
+}
+
+.trunk { fill: var(--ink, var(--trunk)); }
+.frond-back { fill: var(--ink, var(--frond-2)); }
+.frond-front { fill: var(--ink, var(--frond-1)); }
+.grass-green { fill: var(--ink, var(--frond-2)); }
+.grass-dry { fill: var(--ink, var(--grass)); }
+
+.shore { fill: var(--shade); }
+
+.glint,
+.waves,
+.ripple {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.glint path {
+  stroke: var(--glint);
+  stroke-width: 8;
+  animation: shimmer 2.6s ease-in-out infinite alternate;
+}
+
+.glint path:nth-child(2n) {
+  animation-delay: -1.7s;
+}
+
+.waves {
+  stroke: #fff;
+  stroke-width: 4;
+  opacity: .4;
+  animation: waves 6s ease-in-out infinite alternate;
+}
+
+.ripple {
+  stroke: #fff;
+  stroke-width: 5;
+}
+
+.tent-front { fill: var(--ink, var(--tent-1)); }
+.tent-side { fill: var(--ink, var(--tent-2)); }
+.tent-roof { fill: var(--ink, var(--tent-3)); }
+.flap { fill: var(--tent-3); }
+
+.tent-ropes {
+  fill: none;
+  stroke: var(--ink, var(--camel-1));
+  stroke-width: 4;
+}
+
+.opening {
+  fill: var(--camel-2);
+  transition: fill .4s;
+}
+
+.glow {
+  visibility: hidden;
+  pointer-events: none;
+  animation: flicker 4s ease-in-out infinite alternate;
+}
+
+.tent[aria-pressed="true"] .opening { fill: var(--lamp); }
+.tent[aria-pressed="true"] .glow { visibility: visible; }
+
+/* Yolcu ve deve ------------------------------------------- */
+
+.camel-near,
+.camel-body,
+.camel-head { fill: var(--ink, var(--camel-2)); }
+.camel-body { fill: var(--ink, url(#camelFill)); }
+.camel-head { fill: var(--ink, var(--camel-1)); }
+.camel-far { fill: var(--ink, var(--camel-3)); }
+
+.camel-tail {
+  fill: none;
+  stroke: var(--ink, var(--camel-2));
+  stroke-width: 9;
+  stroke-linecap: round;
+  transform-origin: 133px 212px;
+  animation: tail 2.8s ease-in-out infinite alternate;
+}
+
+.robe { fill: var(--ink, var(--robe)); }
+.robe-dark { fill: var(--ink, var(--robe-2)); }
+.scarf { fill: var(--ink, var(--robe-2)); }
+.nomad-skin { fill: var(--ink, var(--skin)); }
+
+.robe-lines {
+  fill: none;
+  stroke: var(--ink, var(--skin));
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.rope {
+  fill: none;
+  stroke: var(--camel-2);
+  stroke-width: 1.1;
+  pointer-events: none;
+}
+
+.nomad,
+.prints { pointer-events: none; }
+
+.prints ellipse {
+  fill: var(--shadow);
+  animation: fade 36s linear var(--d) both;
+}
+
+/* Kaktüsler ve taşlar ------------------------------------- */
+
+.cactus-body { fill: var(--ink, var(--cactus)); }
+
+.cactus-arm {
+  fill: none;
+  stroke: var(--ink, var(--cactus));
+  stroke-width: 46;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cactus-rim {
+  fill: none;
+  stroke: var(--ink, var(--cactus-rim));
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: .7;
+}
+
+.shadow .cactus-rim { opacity: 0; }
+
+.flower {
+  fill: var(--flower);
+  transform: scale(0);
+  transition: transform .7s cubic-bezier(.3, 1.6, .5, 1) var(--d);
+}
+
+.flower-eye { fill: #ffe08a; }
+
+.cactus[aria-pressed="true"] .flower { transform: scale(1.25); }
+
+.rock-side { fill: var(--ink, var(--rock-1)); }
+.rock-face { fill: var(--ink, var(--rock-2)); }
+.rock-top { fill: var(--ink, var(--rock-3)); }
+
+/* Tıklanabilenler ----------------------------------------- */
+
+.tent,
+.pond,
+.camel,
+.cactus {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.pond .hit { display: none; } /* yalnızca dokunmatikte açılır */
+
+:is(.tent, .camel, .cactus):focus-visible .hit {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.layer-back > use,
+.sway,
+.grass-green {
+  pointer-events: none; /* vahanın önündeki nesneler tıklamayı kapmasın */
+}
+
+.pond:focus-visible .water {
+  stroke: #fff;
+  stroke-width: 7;
+}
+
+/* Kontroller ---------------------------------------------- */
+
+.controls {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  max-width: calc(100% - 40px);
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+}
+
+.time-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 5px 0 16px;
+  border: 1px solid rgb(200 235 240 / .22);
+  border-radius: 22px;
+  background: rgb(4 24 38 / .6);
+  color: #d9eef1;
+  font: 500 14px/1 system-ui, sans-serif;
+}
+
+.time-panel output {
+  font-variant-numeric: tabular-nums;
+}
+
+.time-panel input {
+  width: 220px;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--lamp);
+  cursor: pointer;
+}
+
+#nowButton {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 17px;
+  background: rgb(200 235 240 / .12);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+
+#nowButton:hover {
+  background: rgb(200 235 240 / .24);
+}
+
+#nowButton[aria-pressed="true"] {
+  background: var(--lamp);
+  color: #10212b;
+}
+
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(200 235 240 / .22);
+  border-radius: 50%;
+  background: rgb(4 24 38 / .6);
+  color: #d9eef1;
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s;
+}
+
+.round[hidden] {
+  display: none;
+}
+
+.round:hover {
+  border-color: rgb(200 235 240 / .5);
+  background: rgb(4 24 38 / .9);
+}
+
+.controls :focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+}
+
+.round svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-play,
+[data-motion="paused"] .icon-pause {
+  display: none;
+}
+
+[data-motion="paused"] .icon-play {
+  display: block;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Hareket ------------------------------------------------- */
+
+[data-motion="paused"] .scene * {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  from { transform: translate(-420px, var(--y)); }
+  to { transform: translate(1700px, var(--y)); }
+}
+
+@keyframes mist {
+  from { transform: translateX(-90px); }
+  to { transform: translateX(90px); }
+}
+
+@keyframes flap {
+  from { transform: scaleY(1.15); }
+  to { transform: scaleY(-.45); }
+}
+
+@keyframes shimmer {
+  from { transform: scaleX(.6); opacity: .35; }
+  to { transform: scaleX(1.15); opacity: .9; }
+}
+
+@keyframes waves {
+  from { transform: translateX(-20px); }
+  to { transform: translateX(20px); }
+}
+
+@keyframes sway {
+  from { transform: rotate(-.8deg); }
+  to { transform: rotate(1.6deg); }
+}
+
+@keyframes tail {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(9deg); }
+}
+
+@keyframes fade {
+  from { opacity: .5; }
+  to { opacity: 0; }
+}
+
+@keyframes flicker {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+  .controls {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+
+  .time-panel {
+    flex: 1;
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .time-panel input {
+    flex: 1;
+    width: 0;
+  }
+
+  #nowButton {
+    padding: 0 10px;
+  }
+}
+
+/* Parmak için: görünmez kenarlık, dokunma alanını ekran pikseliyle genişletir. */
+@media (pointer: coarse) {
+  .hit {
+    stroke: transparent;
+    stroke-width: 20px;
+    vector-effect: non-scaling-stroke;
+    pointer-events: all;
+  }
+
+  .pond .hit {
+    display: block;
+    stroke-width: 26px;
+  }
+}
+
+/* Yan tutulan telefon: kontroller sahneyi kapatmasın. */
+@media (max-height: 480px) and (min-width: 481px) {
+  .controls {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .time-panel {
+    gap: 8px;
+    height: 36px;
+    padding: 0 4px 0 12px;
+    font-size: 13px;
+  }
+
+  .time-panel input {
+    width: 110px;
+  }
+
+  #nowButton {
+    height: 28px;
+    padding: 0 10px;
+  }
+
+  .round {
+    width: 36px;
+    height: 36px;
+  }
+}

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#25706a">
+  <meta name="description" content="Kum tepeleri, bir vaha ve yoluna devam eden bir deveci: günün saatine göre değişen animasyonlu bir manzara.">
+  <title>Çöl Yolcusu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233f7d62'/%3E%3Ccircle cx='20' cy='12' r='6' fill='%23fdbb55'/%3E%3Cpath d='M0 24Q12 14 32 23V32H0Z' fill='%23fca138'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <main class="scene" id="scene">
+    <h1 class="visually-hidden">Çöl Yolcusu</h1>
+
+    <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+
+    <!-- viewBox'ı pencerenin oranına göre script.js ayarlar. Çizim alanı 1600 x 1279. -->
+    <svg class="landscape" id="landscape" viewBox="0 208 1600 900" preserveAspectRatio="xMidYMid slice" role="group"
+      aria-label="Kum tepelerinde devesiyle yürüyen bir yolcu, palmiyeli bir vaha ve bir çadır">
+      <defs>
+        <radialGradient id="sunGlow">
+          <stop offset=".26" style="stop-color:var(--sun-2);stop-opacity:.75" />
+          <stop offset=".4" style="stop-color:var(--sun-2);stop-opacity:.24" />
+          <stop offset=".65" style="stop-color:var(--sun-2);stop-opacity:.06" />
+          <stop offset="1" style="stop-color:var(--sun-2);stop-opacity:0" />
+        </radialGradient>
+        <linearGradient id="sunFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--sun-1)" />
+          <stop offset="1" style="stop-color:var(--sun-2)" />
+        </linearGradient>
+        <radialGradient id="moonGlow">
+          <stop offset=".18" stop-color="#d8ece2" stop-opacity=".45" />
+          <stop offset=".5" stop-color="#8fc4bd" stop-opacity=".12" />
+          <stop offset="1" stop-color="#8fc4bd" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="cloudFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--cloud);stop-opacity:.75" />
+          <stop offset="1" style="stop-color:var(--cloud);stop-opacity:.12" />
+        </linearGradient>
+        <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--far-1)" />
+          <stop offset=".3" style="stop-color:var(--far-2)" />
+        </linearGradient>
+        <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--mid-1)" />
+          <stop offset=".32" style="stop-color:var(--mid-2)" />
+        </linearGradient>
+        <linearGradient id="duneBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--back-1)" />
+          <stop offset=".3" style="stop-color:var(--back-2)" />
+        </linearGradient>
+        <linearGradient id="duneRight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--dune-1)" />
+          <stop offset=".25" style="stop-color:var(--dune-2)" />
+          <stop offset=".5" style="stop-color:var(--dune-3)" />
+        </linearGradient>
+        <linearGradient id="duneFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--dune-1)" />
+          <stop offset=".4" style="stop-color:var(--dune-2)" />
+          <stop offset=".85" style="stop-color:var(--dune-3)" />
+        </linearGradient>
+        <linearGradient id="duneLeft" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--dune-1)" />
+          <stop offset=".14" style="stop-color:var(--dune-2)" />
+          <stop offset=".36" style="stop-color:var(--dune-3)" />
+        </linearGradient>
+        <linearGradient id="shadeLeft">
+          <stop offset="0" style="stop-color:var(--shade);stop-opacity:.85" />
+          <stop offset="1" style="stop-color:var(--shade);stop-opacity:.6" />
+        </linearGradient>
+        <linearGradient id="shadeIn">
+          <stop offset="0" style="stop-color:var(--shade);stop-opacity:0" />
+          <stop offset="1" style="stop-color:var(--shade);stop-opacity:.85" />
+        </linearGradient>
+        <linearGradient id="shadeOut">
+          <stop offset="0" style="stop-color:var(--shade);stop-opacity:.85" />
+          <stop offset=".62" style="stop-color:var(--shade);stop-opacity:0" />
+        </linearGradient>
+        <radialGradient id="mist">
+          <stop offset="0" style="stop-color:var(--mist);stop-opacity:.28" />
+          <stop offset="1" style="stop-color:var(--mist);stop-opacity:0" />
+        </radialGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--water-1)" />
+          <stop offset="1" style="stop-color:var(--water-2)" />
+        </linearGradient>
+        <linearGradient id="camelFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--camel-1)" />
+          <stop offset="1" style="stop-color:var(--camel-2)" />
+        </linearGradient>
+        <radialGradient id="lampGlow">
+          <stop offset="0" stop-color="#ffcf70" stop-opacity=".6" />
+          <stop offset="1" stop-color="#ffcf70" stop-opacity="0" />
+        </radialGradient>
+
+        <path id="cloudA" d="M0 0C0-26 22-44 46-36C58-78 118-86 142-36C158-50 186-42 196-20C214-28 240-18 256-2C180 3 60 2 0 0Z" />
+        <path id="cloudB" d="M0 0C28-10 46-8 62-26C72-38 86-36 96-30C106-54 146-54 156-24C170-32 188-22 192-14C206-16 220-8 226 0C150 4 60 3 0 0Z" />
+        <path id="cloudC" d="M0 0C6-12 34-12 52-14C70-42 104-36 124-32C142-74 200-72 218-32C246-42 274-30 284-6C200 4 80 4 0 0Z" />
+
+        <path id="pondShape" d="M545 1120C600 1100 680 1102 725 1085C745 1070 1000 1070 1080 1082C1100 1100 1180 1105 1250 1115C1290 1125 1280 1135 1240 1140C1150 1150 1050 1190 910 1190C790 1185 700 1150 620 1145C570 1140 540 1130 545 1120Z" />
+        <clipPath id="pondClip"><use href="#pondShape" /></clipPath>
+
+        <!-- Tabanları (0, 0) noktasında duran nesneler. -->
+        <g id="cactus" transform="scale(.2) translate(-1145 -400)">
+          <path class="cactus-arm" d="M1070 65V130Q1072 190 1140 205M1232 112V180Q1228 235 1160 250" />
+          <path class="cactus-body" d="M1103 402L1118 230V55A29 29 0 0 1 1176 55V230L1187 402Q1145 410 1103 402Z" />
+          <path class="cactus-rim" d="M1126 385L1130 230V60M1056 128V66M1218 178V116" />
+        </g>
+        <g id="flower">
+          <circle cx="0" cy="-3" r="2.3" />
+          <circle cx="2.9" cy="-.9" r="2.3" />
+          <circle cx="1.8" cy="2.4" r="2.3" />
+          <circle cx="-1.8" cy="2.4" r="2.3" />
+          <circle cx="-2.9" cy="-.9" r="2.3" />
+          <circle class="flower-eye" r="1.5" />
+        </g>
+        <g id="rock">
+          <path class="rock-side" d="M-16 0L-13-11L-4-18L8-17L17-9L15-3L6 1Z" />
+          <path class="rock-top" d="M-13-11L-4-18L8-17L17-9L3-11Z" />
+          <path class="rock-face" d="M3-11L17-9L15-3L6 1Z" />
+        </g>
+        <path id="grass" d="M0 0Q-3-12-12-17Q-6-8-2 0Q-1-16-5-25Q2-14 1 0Q3-16 8-22Q5-10 3 0Q8-9 15-12Q9-5 5 0Z" />
+        <path id="frond" d="M0 1C12-17 42-19 62 9L52 4L53 17L43 2L41 16L33-1L29 13L23-2L18 9L12-1Z" />
+        <g id="crown">
+          <g class="frond-back">
+            <use href="#frond" transform="rotate(48) scale(.8)" />
+            <use href="#frond" transform="scale(-1 1) rotate(48) scale(.8)" />
+            <use href="#frond" transform="rotate(12)" />
+            <use href="#frond" transform="scale(-1 1) rotate(14)" />
+          </g>
+          <g class="frond-front">
+            <use href="#frond" transform="rotate(-24)" />
+            <use href="#frond" transform="scale(-1 1) rotate(-20)" />
+            <use href="#frond" transform="scale(-1 1) rotate(-62) scale(.85)" />
+          </g>
+        </g>
+        <g id="palm">
+          <path class="trunk" d="M-5 0C-3-40 2-70 8-98H13C9-68 5-38 5 0Z" />
+          <use href="#crown" transform="translate(10 -98) scale(.55)" />
+        </g>
+        <g id="palmLean">
+          <path class="trunk" d="M-5 0C-3-40 8-70 21-98H27C16-68 7-38 5 0Z" />
+          <use href="#crown" transform="translate(24 -97) scale(.72)" />
+        </g>
+        <g id="tent" transform="scale(.2875) translate(-1320 -1055)">
+          <path class="tent-front" d="M1232 1050L1238 990L1318 926L1400 995L1408 1058Z" />
+          <path class="tent-side" d="M1400 995L1482 990L1490 1047L1408 1058Z" />
+          <path class="tent-roof" d="M1318 926L1440 930L1482 990L1400 995Q1350 975 1318 926Z" />
+          <path class="tent-ropes" d="M1238 990L1182 1052M1400 995L1456 1069M1482 990L1537 1044" />
+        </g>
+
+        <g id="bird">
+          <path class="wing" d="M0 0C-7-9-14-10-23-14C-17-5-9 3 1 4Z" />
+          <path class="wing" d="M0 0C5-7 13-9 22-9C15-5 8 3 1 4Z" />
+          <path d="M-7 5Q0-3 9 0L5 3Q-1 6-7 5Z" />
+        </g>
+        <!-- Yolcunun izlediği hat: soldaki tepenin ardından çıkar, sağdaki tepeyi aşar. -->
+        <path id="route" d="M300 955C400 905 500 862 590 843S740 845 810 836S930 795 1010 762S1160 706 1240 704S1450 722 1780 752" />
+      </defs>
+
+      <g class="layer layer-sky">
+        <g class="sun" id="sun">
+          <circle r="250" fill="url(#sunGlow)" />
+          <circle r="68" fill="url(#sunFill)" />
+        </g>
+        <g class="moon" id="moon">
+          <circle r="250" fill="url(#moonGlow)" />
+          <circle r="46" fill="#f3f1df" />
+          <g fill="#cbd3c4" opacity=".6">
+            <circle cx="-14" cy="-18" r="8" />
+            <circle cx="-24" cy="6" r="10" />
+            <circle cx="2" cy="16" r="6" />
+            <circle cx="18" cy="-4" r="4" />
+            <circle cx="12" cy="30" r="5" />
+          </g>
+        </g>
+      </g>
+
+      <g class="layer layer-clouds">
+        <g id="clouds" fill="url(#cloudFill)">
+          <use class="cloud" href="#cloudA" style="--y:360px;--t:260s;--d:-83s" />
+          <use class="cloud" href="#cloudB" style="--y:226px;--t:310s;--d:-136s" />
+          <use class="cloud" href="#cloudC" style="--y:312px;--t:280s;--d:-205s" />
+          <use class="cloud" href="#cloudB" style="--y:290px;--t:240s;--d:-12s" />
+        </g>
+      </g>
+
+      <g class="layer layer-far">
+        <path fill="url(#ridgeFar)"
+          d="M-120 385C-40 385 60 428 150 436S260 470 330 473S480 478 560 445S690 407 757 407S870 418 920 428S1000 447 1060 442S1160 410 1217 410S1330 432 1375 446S1460 480 1510 480S1620 462 1720 470V1000H-120Z" />
+        <ellipse class="mist" cx="450" cy="560" rx="620" ry="60" fill="url(#mist)" />
+      </g>
+
+      <g class="layer layer-mid">
+        <path fill="url(#ridgeMid)"
+          d="M-120 580C-60 585 20 610 65 607S150 565 215 561S310 534 360 536S490 572 560 569S730 533 801 533S920 560 965 562S1080 602 1140 600S1210 606 1260 598S1380 565 1425 562S1560 530 1720 545V1000H-120Z" />
+        <ellipse class="mist mist-slow" cx="1080" cy="680" rx="680" ry="60" fill="url(#mist)" />
+      </g>
+
+      <g class="layer layer-birds" id="birds"></g>
+
+      <!-- Vahanın tepesi -->
+      <g class="layer layer-back ground">
+        <path fill="url(#duneBack)"
+          d="M-120 735C-20 715 70 668 165 669S290 703 390 707S540 676 627 677S800 737 1010 738L1140 745V1000H-120Z" />
+        <path fill="url(#shadeLeft)"
+          d="M-120 735C-20 715 70 668 166 669C128 680 132 698 152 706C185 722 175 738 130 743C55 752 40 785 180 792C260 800 330 812 380 830V1000H-120Z" />
+        <path fill="url(#shadeIn)"
+          d="M400 707C500 706 550 676 627 677C660 690 662 716 620 730C570 744 508 750 512 775C520 805 570 812 620 832L400 850Z" />
+
+        <g class="pond" id="pond" role="button" tabindex="0" aria-label="Vahada halka oluştur" transform="translate(60 428.9) scale(.2875)">
+          <use class="shore" href="#pondShape" transform="translate(-8 -14)" />
+          <use class="water" href="#pondShape" fill="url(#water)" />
+          <g clip-path="url(#pondClip)">
+            <g class="glint" id="glint">
+              <path d="M-40 1084H34" />
+              <path d="M-62 1104H54" />
+              <path d="M-44 1126H74" />
+              <path d="M-72 1148H48" />
+              <path d="M-34 1170H56" />
+            </g>
+            <path class="waves" d="M705 1112H860M930 1146H1080M760 1140H820M1060 1112H1160" />
+            <g id="ripples"></g>
+          </g>
+          <ellipse class="hit" cx="908" cy="1130" rx="360" ry="58" />
+        </g>
+
+        <g class="casts" transform="translate(275 731)"><use href="#grass" class="grass-green" transform="scale(.55)" /></g>
+        <g class="casts" transform="translate(232 742)"><g class="sway" style="--d:-1s"><use href="#palm" /></g></g>
+        <g class="casts" transform="translate(221 741)"><g class="sway" style="--d:-3s"><use href="#palmLean" transform="scale(-.68 .68)" /></g></g>
+        <g class="casts" transform="translate(245 740)"><g class="sway" style="--d:-2s"><use href="#palmLean" transform="scale(.62)" /></g></g>
+        <g class="casts" transform="translate(381 726)"><g class="sway" style="--d:-4s"><use href="#palmLean" transform="scale(-.65 .65)" /></g></g>
+        <g class="grass-green">
+          <use href="#grass" transform="translate(217 744) scale(.8)" />
+          <use href="#grass" transform="translate(249 742) scale(.75)" />
+          <use href="#grass" transform="translate(380 727) scale(.7)" />
+          <use href="#grass" transform="translate(271 767) scale(.55)" />
+          <use href="#grass" transform="translate(429 754) scale(.7)" />
+        </g>
+        <use href="#rock" transform="translate(379 764) scale(.4)" />
+        <use href="#rock" transform="translate(394 768) scale(.25)" />
+        <use href="#rock" transform="translate(262 770) scale(.28)" />
+
+        <g class="tent casts" id="tentLight" role="button" tabindex="0" aria-pressed="false" aria-label="Çadırın ışığı"
+          transform="translate(439.5 732.2)">
+          <use href="#tent" />
+          <g transform="scale(.2875) translate(-1320 -1055)">
+            <path class="opening" d="M1318 955L1350 1052H1285Z" />
+            <path class="flap" d="M1316 960L1285 1050H1262C1290 1030 1305 1000 1316 960Z" />
+          </g>
+          <ellipse class="glow" cy="6" rx="52" ry="13" fill="url(#lampGlow)" />
+          <circle class="glow" cy="-12" r="44" fill="url(#lampGlow)" />
+          <rect class="hit" x="-30" y="-42" width="82" height="48" />
+        </g>
+      </g>
+
+      <!-- Yolcunun aştığı tepe -->
+      <g class="layer layer-route ground">
+        <path fill="url(#duneRight)"
+          d="M300 880C420 850 500 826 580 826S740 838 810 828S930 786 1010 750S1160 687 1240 686S1450 712 1720 724V1100H300Z" />
+        <path fill="url(#shadeIn)"
+          d="M640 850C800 845 900 800 1010 750L1057 725C1015 750 1000 780 1030 800C1050 815 1060 830 1070 860L900 900H700Z" />
+        <g class="casts" transform="translate(1440 758)"><use href="#rock" /></g>
+        <g class="prints" id="prints"></g>
+        <g id="caravan">
+          <g id="camel" class="camel" role="button" tabindex="0" aria-label="Deveyi durdur">
+            <g class="figure" transform="scale(.2) translate(-270 -565)">
+              <g class="camel-far">
+                <g transform="translate(150 265)"><g data-hip="hind-far"><path d="M-30-20L36-20C28 30 12 70 10 115A12 12 0 0 1-14 118C-16 70-28 30-30-20Z" /><g transform="translate(0 115)"><path data-knee="hind-far" d="M-12-2L12-2C10 50 8 110 8 165L30 178C34 184 28 188 20 188H-8L-6 165C-6 110-8 50-12-2Z" /></g></g></g>
+                <g transform="translate(402 285)"><g data-hip="fore-far"><path d="M-24-20L22-20C18 40 12 90 10 140A10 10 0 0 1-11 140C-12 90-20 40-24-20Z" /><g transform="translate(0 140)"><path data-knee="fore-far" d="M-11-2H10L6 116L28 132C32 140 26 143 18 143H-10L-7 116Z" /></g></g></g>
+              </g>
+              <path class="camel-tail" d="M133 212C116 260 130 300 110 342" />
+              <g class="camel-near">
+                <g transform="translate(172 265)"><g data-hip="hind-near"><path d="M-44-20L34-20C28 30 12 70 10 115A12 12 0 0 1-14 118C-16 70-38 30-44-20Z" /><g transform="translate(0 115)"><path data-knee="hind-near" d="M-12-2L12-2C10 50 8 110 8 165L30 178C34 184 28 188 20 188H-8L-6 165C-6 110-8 50-12-2Z" /></g></g></g>
+                <g transform="translate(362 285)"><g data-hip="fore-near"><path d="M-24-20L26-20C18 40 12 90 10 140A10 10 0 0 1-11 140C-12 90-20 40-24-20Z" /><g transform="translate(0 140)"><path data-knee="fore-near" d="M-11-2H10L6 116L28 132C32 140 26 143 18 143H-10L-7 116Z" /></g></g></g>
+              </g>
+              <path class="camel-body" d="M128 225C132 175 170 152 215 140C240 115 255 80 292 79C330 80 340 115 365 127C395 135 420 130 440 165C455 195 470 205 492 203C525 198 540 140 552 96L592 126C580 180 560 250 490 268C450 272 440 278 428 298C400 325 350 310 330 300C270 300 230 288 200 270C170 290 135 290 128 225Z" />
+              <g transform="translate(572 108)"><path class="camel-head" data-head d="M-20-8L-17-42L-5-44L1-38C23-44 43-33 53-24C78-26 93-13 90 2C86 20 68 18 53 14C38 24 26 27 13 28C-2 30-17 22-24 10Z" /></g>
+            </g>
+            <rect class="hit" x="-38" y="-108" width="122" height="112" />
+          </g>
+          <path class="rope" id="rope" />
+          <g id="nomad" class="nomad">
+            <g class="figure" transform="scale(.2) translate(-840 -545)">
+              <g class="nomad-skin">
+                <g transform="translate(832 440)"><path data-hip="step-far" d="M-10 0H10L9 88L34 98C38 106 30 108 20 108H-12Z" /></g>
+                <g transform="translate(842 440)"><path data-hip="step-near" d="M-10 0H10L9 88L34 98C38 106 30 108 20 108H-12Z" /></g>
+                <ellipse cx="777" cy="322" rx="11" ry="14" />
+              </g>
+              <path class="robe" d="M838 188C805 230 790 290 785 330C775 400 750 440 728 475C770 500 860 512 915 498C918 440 905 380 893 320L885 210C880 185 850 178 838 188Z" />
+              <path class="robe-dark" d="M840 198C812 215 780 260 765 294L798 308C820 280 842 250 850 230Z" />
+              <path class="robe-lines" d="M785 306Q835 300 891 306M880 215C850 260 800 310 765 365M880 345C870 400 845 435 812 450" />
+              <g transform="translate(868 212)"><g data-arm>
+                <ellipse class="nomad-skin" cx="52" cy="120" rx="10" ry="16" />
+                <path class="robe" d="M-2-16C22 14 42 58 54 96L22 118C12 88-8 58-16 24Z" />
+              </g></g>
+              <path class="scarf" d="M832 130C835 105 860 98 880 104C894 108 895 118 890 126L891 180C885 192 860 190 845 183C830 185 800 200 785 214C793 190 815 172 832 160Z" />
+              <ellipse class="nomad-skin" cx="877" cy="149" rx="13" ry="21" />
+              <path class="robe-lines" d="M833 133C850 117 875 116 892 121" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- Soldaki orta tepe -->
+      <g class="layer layer-left ground">
+        <path fill="url(#duneLeft)"
+          d="M-120 910C60 860 240 795 400 796S560 830 660 865S820 880 1000 860V1300H-120Z" />
+        <path fill="url(#shadeIn)"
+          d="M340 800C420 794 450 796 480 805C560 830 605 870 597 905C592 935 582 945 570 965H340Z" />
+        <g class="casts" transform="translate(363 872)"><use href="#rock" transform="scale(.7)" /></g>
+        <g class="casts" transform="translate(183 915)"><use href="#rock" /></g>
+        <g class="cactus casts" role="button" tabindex="0" aria-pressed="false" aria-label="1. kaktüs" transform="translate(498 882) scale(.86)"><use href="#cactus" /></g>
+      </g>
+
+      <!-- Ön tepeler -->
+      <g class="layer layer-front ground">
+        <g class="casts" transform="translate(278 980)"><use class="grass-dry" href="#grass" transform="scale(1.4)" /></g>
+        <path fill="url(#duneFront)"
+          d="M-160 958C0 966 140 976 280 973S600 955 740 925S880 882 920 868S1120 774 1240 773S1500 790 1760 860V1420H-160Z" />
+        <path fill="url(#shadeOut)"
+          d="M920 868C830 905 835 960 890 1005C955 1060 925 1105 850 1130C760 1155 720 1200 765 1300L800 1420H1160C1060 1250 1010 1150 1060 1050S1120 880 1100 806C1040 822 980 846 920 868Z" />
+        <g class="casts" transform="translate(1023 917)"><use href="#rock" /></g>
+        <g class="casts" transform="translate(1203 872)"><use href="#rock" transform="scale(.75)" /></g>
+        <g class="casts" transform="translate(1382 1046)"><use class="grass-dry" href="#grass" transform="scale(1.2)" /></g>
+        <g class="casts" transform="translate(1396 1055)"><use href="#rock" transform="scale(1.2)" /></g>
+        <g class="casts" transform="translate(1328 1100)"><use class="grass-dry" href="#grass" transform="scale(1.3)" /></g>
+        <g class="casts" transform="translate(1333 1112)"><use href="#rock" /></g>
+        <g class="casts" transform="translate(1468 1084)"><use href="#rock" transform="scale(.7)" /></g>
+        <g class="casts" transform="translate(556 1054)"><use href="#rock" transform="scale(1.2)" /></g>
+        <g class="casts" transform="translate(629 1084)"><use href="#rock" transform="scale(.7)" /></g>
+        <g class="casts" transform="translate(493 1112)"><use href="#rock" /></g>
+        <g class="casts" transform="translate(200 1131)"><use href="#rock" transform="scale(.7)" /></g>
+        <g class="casts" transform="translate(1041 1131)"><use href="#rock" transform="scale(.7)" /></g>
+        <g class="cactus casts" role="button" tabindex="0" aria-pressed="false" aria-label="2. kaktüs" transform="translate(1258 841)"><use href="#cactus" /></g>
+        <g class="cactus casts" role="button" tabindex="0" aria-pressed="false" aria-label="3. kaktüs" transform="translate(1408 975)"><use href="#cactus" /></g>
+        <g class="cactus casts" role="button" tabindex="0" aria-pressed="false" aria-label="4. kaktüs" transform="translate(988 1042)"><use href="#cactus" /></g>
+        <g class="cactus casts" role="button" tabindex="0" aria-pressed="false" aria-label="5. kaktüs" transform="translate(290 1144)"><use href="#cactus" /></g>
+      </g>
+    </svg>
+
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="controls">
+      <div class="time-panel">
+        <output id="timeLabel" for="timeSlider">00:00</output>
+        <input type="range" id="timeSlider" min="0" max="1439" step="1" value="0" aria-label="Günün saati">
+        <button type="button" id="nowButton" aria-pressed="true" title="Bilgisayarın saatini izle">Şimdi</button>
+      </div>
+      <button type="button" class="round" id="motionToggle" aria-label="Animasyonu durdur" title="Animasyonu durdur">
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+      </button>
+      <button type="button" class="round" id="fullscreenToggle" aria-label="Tam ekran" title="Tam ekran" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+      </button>
+    </div>
+  </main>
+</body>
+
+</html>
